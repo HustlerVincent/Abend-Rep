@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Abend-Rep</title>
+<meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Abend-Rep">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#eceef1;--card:#fff;--ink:#15171a;--mute:#5d636b;--line:#d7dde5;--rule:#cfe0f3;--red:#e0303a;--ok:#1f8a4c;--mid:#b8740a;--bad:#c62832;--PRT:#e8702a;--GTE:#2f6fe0;--MA3:#8a4fd8;--PIM:#1d9a6c;--CAD:#0f9bb0;--TD1:#9b6a3c;--X:#777}
+@media (prefers-color-scheme:dark){:root{--bg:#111315;--card:#1b1e22;--ink:#eef0f2;--mute:#9aa1a9;--line:#2c3138;--rule:#24344a;--ok:#43c07a;--mid:#f0a63a;--bad:#ff5a63}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
+h1,h2,.big{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,7vw,40px);font-weight:800}
+h2{font-size:20px;font-weight:700;margin:28px 0 10px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sub{color:var(--mute);font-size:14px}
+.btn{font:600 16px Inter,sans-serif;border:0;border-radius:12px;padding:14px 20px;min-height:48px;cursor:pointer;background:var(--ink);color:var(--card);text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.small{padding:8px 14px;min-height:40px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.icon{width:44px;height:44px;padding:0;flex:0 0 44px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row .btn{flex:1 1 auto}
+.box{margin-top:22px;background:var(--card);border-radius:18px;padding:18px 16px 14px;box-shadow:0 0 0 1px var(--line)}
+.due{display:flex;align-items:baseline;gap:10px}
+.due .big{font-size:clamp(56px,16vw,84px);font-weight:800}
+.comp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px;align-items:end;height:130px}
+.cell{display:flex;flex-direction:column;justify-content:flex-end;height:100%;border-bottom:3px solid var(--ink);position:relative}
+.stack{display:flex;flex-direction:column-reverse;gap:2px}
+.stack i{display:block;height:5px;border-radius:2px 2px 0 0;background:var(--rule)}
+.stack i.d{background:var(--red)}
+.cell b{position:absolute;top:0;left:0;right:0;text-align:center;font:700 15px Archivo,sans-serif}
+.lab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:6px;text-align:center;font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;background:var(--card);box-shadow:0 0 0 1px var(--line);font-size:14px;white-space:nowrap}
+.chip i{width:12px;height:12px;border-radius:3px;background:var(--c,var(--X))}
+.chip.today{box-shadow:0 0 0 2px var(--c,var(--X))}
+.log{list-style:none;padding:0;margin:0}
+.log li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.log span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 10px;font-size:14px;color:var(--mute)}
+.pips{display:flex;gap:4px}.pips i{width:18px;height:6px;border-radius:3px;background:var(--line)}.pips i.on{background:var(--ink)}
+.kk{position:relative;background:var(--card);border-radius:6px 6px 14px 14px;padding:26px 18px 70px 34px;box-shadow:0 0 0 1px var(--line),0 10px 24px -18px #0006;margin-top:18px}
+.kk::before{content:"";position:absolute;left:22px;top:0;bottom:0;width:2px;background:var(--red);opacity:.8}
+.kk::after{content:"";position:absolute;left:0;right:0;bottom:12px;height:44px;background:repeating-linear-gradient(transparent 0 13px,var(--rule) 13px 14px)}
+.tab{position:absolute;top:-14px;left:28px;padding:3px 12px 4px;border-radius:8px 8px 0 0;background:var(--c,var(--X));color:#fff;font:700 13px Archivo,sans-serif}
+.q{font:700 clamp(20px,5vw,24px)/1.25 Archivo,Inter,sans-serif;letter-spacing:-.01em;margin:0}
+.src{font-size:13px;color:var(--mute);margin-top:8px;overflow-wrap:anywhere}
+textarea,input,select{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:130px;margin-top:14px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--ink);outline-offset:1px}
+label{display:block;font-weight:600;margin:18px 0 6px}
+.verdict{display:inline-block;margin-top:18px;padding:6px 14px;border-radius:999px;font:800 15px Archivo,sans-serif;color:#fff}
+.v-richtig{background:var(--ok)}.v-teilweise{background:var(--mid)}.v-falsch{background:var(--bad)}
+.fb{margin-top:12px}.fb ul{margin:6px 0 0;padding-left:20px}.fb p{margin:8px 0}
+.note{margin-top:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--mid) 14%,var(--card));font-size:15px;white-space:pre-wrap}
+.note.ex{background:color-mix(in srgb,var(--GTE) 12%,var(--card))}
+.note.warn{background:color-mix(in srgb,var(--red) 12%,var(--card))}
+.ask2{margin-top:16px;font-weight:600}
+.your{margin-top:10px;font-size:14px;color:var(--mute);white-space:pre-wrap;border-left:3px solid var(--line);padding-left:10px}
+.empty{margin-top:24px;padding:22px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.err{color:var(--bad)}
+.ok{color:var(--ok)}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="sub"><span class="spin"></span>Lade …</p></div>
+<input type="file" id="file" accept=".json,application/json">
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const [y,m,d]=s.split("-").map(Number);return iso(new Date(y,m-1,d+n))};
+const de=s=>{if(!s)return"–";const [y,m,d]=s.split("-");return d+"."+m+"."};
+const clean=q=>String(q||"").replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g,"$1");
+const WEEK={1:["PIM"],2:["CAD"],3:["TD1"],4:["PRT","GTE"],5:["MA3"],6:[],0:[]};
+const INT={1:1,2:3,3:7,4:14,5:30};
+
+/* ---------- storage (nur auf diesem Gerät) ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem("rep:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("rep:"+k,JSON.stringify(v));return true}catch(e){return false}}};
+const S={cards:LS.get("cards",{}),deck:LS.get("deck",null),results:LS.get("results",[]),view:"home",sess:null,msg:"",pending:null};
+const persist=()=>{const ok=LS.set("cards",S.cards)&&LS.set("results",S.results);if(!ok)S.msg="Speichern auf dem Gerät fehlgeschlagen."};
+const saveSess=()=>LS.set("sess",{d:today(),s:S.sess});
+(()=>{const o=LS.get("sess",null);if(o&&o.d===today()&&o.s&&o.s.i<o.s.ids.length){S.sess=o.s;S.sess.phase="ask";S.sess.cur=null}})();
+
+const fachVar=f=>["PRT","GTE","MA3","PIM","CAD","TD1"].includes(f)?"var(--"+f+")":"var(--X)";
+const active=()=>Object.values(S.cards).filter(c=>c.status!=="gelernt");
+const dueCards=()=>{const t=today();return active().filter(c=>(c.faellig||"")<=t)};
+const isErr=c=>c.letzte==="teilweise"||c.letzte==="falsch";
+const unexported=()=>S.results.filter(r=>!r.exportiert);
+function order(list){return list.slice().sort((a,b)=>(isErr(b)-isErr(a))||((a.box||1)-(b.box||1))||String(a.faellig).localeCompare(String(b.faellig))||a.id.localeCompare(b.id))}
+function buildSession(){
+  const dow=new Date().getDay(),limit=dow===0?20:12,todayF=WEEK[dow]||[];
+  const sorted=order(dueCards()),pick=[];
+  todayF.forEach(f=>{const c=sorted.find(x=>x.fach===f);if(c)pick.push(c.id)});
+  for(const c of sorted){if(pick.length>=limit)break;if(!pick.includes(c.id))pick.push(c.id)}
+  return {ids:sorted.map(c=>c.id).filter(id=>pick.includes(id)),i:0,phase:"ask",stats:{r:0,t:0,f:0,s:0},cur:null};
+}
+
+/* ---------- import / export ---------- */
+function importDeck(text,force){
+  let o;try{o=JSON.parse(text)}catch(e){S.msg="Datei ist kein gültiges JSON.";return render()}
+  const list=Array.isArray(o)?o:o.karten;
+  if(!Array.isArray(list)||!list.length||!list[0].id){S.msg="Keine Karten in der Datei gefunden (erwartet: rep-deck.json).";return render()}
+  if(unexported().length&&!force){S.pending=text;S.msg="";return render()}
+  const cards={};list.forEach(c=>{if(c&&c.id&&c.frage)cards[c.id]={...c,box:Number(c.box)||1,status:c.status||"aktiv"}});
+  S.cards=cards;S.deck={geladenAm:o.geladenAm||today(),gueltigBis:o.gueltigBis||addDays(today(),6),importiert:today()};
+  S.pending=null;S.sess=null;saveSess();LS.set("deck",S.deck);persist();
+  S.msg=`${Object.keys(cards).length} Karten geladen.`;render();
+}
+async function exportResults(){
+  const list=unexported();if(!list.length){S.msg="Nichts Neues zu exportieren.";return render()}
+  const t=today(),name=`rep-ergebnisse-${t}.json`;
+  const data=JSON.stringify({exportiertAm:new Date().toISOString(),stapel:S.deck,anzahl:list.length,ergebnisse:list},null,1);
+  const file=new File([data],name,{type:"application/json"});
+  let done=false;
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});done=true}}
+  catch(e){if(e&&e.name==="AbortError"){S.msg="Export abgebrochen.";return render()}}
+  if(!done){const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);done=true}
+  S.results.forEach(r=>{if(!r.exportiert)r.exportiert=t});persist();
+  S.msg=`${list.length} Antworten exportiert. Datei in Obsidian › Lernplan › App ablegen.`;render();
+}
+
+/* ---------- views ---------- */
+function home(){
+  const due=dueCards(),dow=new Date().getDay(),todayF=WEEK[dow]||[],t=today();
+  const per={1:[0,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0]};
+  active().forEach(c=>{const b=Math.min(5,Math.max(1,c.box||1));per[b][0]++;if((c.faellig||"")<=t)per[b][1]++});
+  const max=Math.max(1,...Object.values(per).map(p=>p[0]));
+  const comp=[1,2,3,4,5].map(b=>{const [n,d]=per[b];const k=Math.round(n/max*18),kd=Math.round(d/max*18);let s="";for(let j=0;j<k;j++)s+=`<i class="${j<kd?"d":""}"></i>`;return `<div class="cell"><b>${n}</b><div class="stack">${s}</div></div>`}).join("");
+  const byF={};due.forEach(c=>byF[c.fach]=(byF[c.fach]||0)+1);
+  const fs=[...new Set([...todayF,...Object.keys(byF)])];
+  const chips=fs.map(f=>`<span class="chip ${todayF.includes(f)?"today":""}" style="--c:${fachVar(f)}"><i></i>${esc(f)} · ${byF[f]||0}</span>`).join("");
+  const days={};S.results.forEach(r=>{const d=days[r.datum]||(days[r.datum]={r:0,t:0,f:0,F:new Set()});d[r.bewertung==="richtig"?"r":r.bewertung==="teilweise"?"t":"f"]++;d.F.add(r.fach)});
+  const log=Object.keys(days).sort().reverse().slice(0,7).map(d=>`<li><span>${de(d)} · ${esc([...days[d].F].join(", "))}</span><span>${days[d].r} / ${days[d].t} / ${days[d].f}</span></li>`).join("");
+  const n=Math.min(due.length,dow===0?20:12),ux=unexported().length;
+  const stale=S.deck&&S.deck.gueltigBis&&S.deck.gueltigBis<t;
+  const has=Object.keys(S.cards).length;
+  $("#app").innerHTML=`
+  <div class="top"><div><h1>Abend-Rep</h1><div class="sub">${new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</div></div></div>
+  ${S.pending?`<div class="note warn">Es gibt ${ux} Antworten, die noch nicht exportiert sind. Erst exportieren, sonst fehlen sie im Vault.<div class="row"><button class="btn" id="exp2">Erst exportieren</button><button class="btn ghost" id="force">Trotzdem laden</button></div></div>`:""}
+  ${S.msg?`<p class="sub ${/fehl|kein|ungültig/i.test(S.msg)?"err":"ok"}">${esc(S.msg)}</p>`:""}
+  ${has?`
+  <div class="box">
+    <div class="due"><span class="big">${due.length}</span><span>fällig heute${todayF.length?" · Fach heute: "+esc(todayF.join(", ")):""}</span></div>
+    <div class="comp">${comp}</div>
+    <div class="lab"><span>Box 1</span><span>2 · 3 T</span><span>3 · 7 T</span><span>4 · 14 T</span><span>5 · 30 T</span></div>
+  </div>
+  <div class="chips">${chips||'<span class="sub">Nichts fällig.</span>'}</div>
+  <div class="row">${S.sess&&S.sess.i<S.sess.ids.length?`<button class="btn" id="go">Weiter · Karte ${S.sess.i+1}/${S.sess.ids.length}</button><button class="btn ghost" id="new">Neu starten</button>`:`<button class="btn" id="new" ${n?"":"disabled"}>${n?`Start · ${n} Karten`:"Heute nichts fällig"}</button>`}</div>
+  <h2>Diese Woche</h2>${log?`<ul class="log"><li class="sub"><span>Tag · Fächer</span><span>r / t / f</span></li>${log}</ul>`:`<p class="sub">Noch keine Antworten.</p>`}`
+  :`<div class="empty"><h2 style="margin-top:0">Noch kein Stapel</h2><p>Sonntags legt der Rep-Sync <b>rep-deck.json</b> in Obsidian › Lernplan › App ab. Die Datei hier laden.</p></div>`}
+  <h2>Wochen-Sync</h2>
+  <p class="sub">Stapel: ${S.deck?`vom ${de(S.deck.geladenAm)}, gilt bis ${de(S.deck.gueltigBis)}`:"keiner"}${stale?' · <span class="err">neuen Stapel laden</span>':""} · ${ux} Antworten nicht exportiert</p>
+  <div class="row"><button class="btn ghost" id="exp" ${ux?"":"disabled"}>Antworten exportieren</button><button class="btn ghost" id="imp">Stapel laden</button></div>
+  <p class="sub">Ablauf: Samstag/Sonntag exportieren → Datei nach Obsidian › Lernplan › App → Sonntag 19:50 Sync am Mac → neuen Stapel laden.</p>`;
+  const on=(id,fn)=>{const el=$("#"+id);if(el)el.onclick=fn};
+  on("new",()=>{S.sess=buildSession();S.msg="";saveSess();S.view="card";render()});
+  on("go",()=>{S.msg="";S.view="card";render()});
+  on("exp",exportResults);on("exp2",exportResults);
+  on("force",()=>importDeck(S.pending,true));
+  on("imp",()=>{S.msg="";$("#file").value="";$("#file").click()});
+}
+
+function cardView(){
+  const s=S.sess,c=S.cards[s.ids[s.i]];
+  if(!c){s.i++;saveSess();return render()}
+  const block=Math.floor(s.i/3)+1,blocks=Math.ceil(s.ids.length/3);
+  const pips=[1,2,3,4,5].map(b=>`<i class="${b<=(c.box||1)?"on":""}"></i>`).join("");
+  const cur=s.cur||(s.cur={antwort:""});
+  let body="";
+  if(s.phase==="ask"){
+    body=`<textarea id="ans" placeholder="Erst antworten, dann aufdecken – erklären, herleiten, Größenordnung …">${esc(cur.antwort)}</textarea>
+    <div class="row"><button class="btn" id="check">Aufdecken</button></div>
+    <div class="row"><button class="btn ghost small" id="idk">Weiß ich nicht</button><button class="btn ghost small" id="skip">Skip</button><button class="btn ghost small" id="end">Schluss</button></div>`;
+  } else if(s.phase==="self"){
+    body=`<div class="your">${esc(cur.antwort||"–")}</div><div class="note"><b>Antwortkern</b>\n${esc(c.kern)}</div>
+    ${c.feedback?`<div class="note ex"><b>Claude zu deiner letzten Antwort</b>\n${esc(c.feedback)}</div>`:""}
+    ${c.merksatz?`<p class="sub"><b>Merksatz:</b> ${esc(c.merksatz)}</p>`:""}
+    <p class="ask2">Ehrlich: Wie war's?</p><div class="row"><button class="btn" data-g="richtig">Richtig</button><button class="btn ghost" data-g="teilweise">Teilweise</button><button class="btn ghost" data-g="falsch">Falsch</button></div>
+    <textarea id="miss" style="min-height:70px" placeholder="Was fehlte? (bei teilweise/falsch, Stichworte)">${esc(cur.miss||"")}</textarea>
+    <p class="sub">Sonntags prüft Claude deine Antwort gegen den Kern und korrigiert, wenn du zu milde warst.</p>`;
+  } else if(s.phase==="final"){
+    body=`<span class="verdict v-${esc(cur.finalB)}">${esc(cur.finalB)}</span>
+    <div class="fb">${cur.fehlte?`<p><b>Fehlte:</b> ${esc(cur.fehlte)}</p>`:""}<p class="sub">${esc(cur.next)}</p></div>
+    <div class="row"><button class="btn" id="next">${s.i+1<s.ids.length?"Nächste Karte":"Fertig"}</button></div>`;
+  }
+  $("#app").innerHTML=`<div class="top"><h1 style="font-size:26px">Block ${block}/${blocks}</h1><button class="btn ghost small" id="home">Übersicht</button></div>
+  <div class="meta"><span>Karte ${s.i+1} von ${s.ids.length}</span><span class="pips" title="Box ${c.box||1}">${pips}</span></div>
+  <div class="kk" style="--c:${fachVar(c.fach)}"><span class="tab">${esc(c.fach)} · ${esc(c.id)}</span>
+  <p class="q">${esc(c.frage)}</p><div class="src">Kap. ${esc(c.kap)} · ${esc(clean(c.quelle))}${c.fehlte&&isErr(c)?" · zuletzt gefehlt: "+esc(c.fehlte):""}</div></div>
+  ${body}${cur.err?`<p class="err">${esc(cur.err)}</p>`:""}`;
+  wire(c);
+}
+
+function endView(){
+  const st=S.sess.stats,tm=addDays(today(),1),n=active().filter(c=>(c.faellig||"")<=tm).length;
+  $("#app").innerHTML=`<h1>Schluss für heute</h1>
+  <div class="box"><div class="due"><span class="big">${st.r+st.t+st.f}</span><span>Karten bewertet</span></div>
+  <ul class="log" style="margin-top:12px"><li><span>richtig</span><span>${st.r}</span></li><li><span>teilweise</span><span>${st.t}</span></li><li><span>falsch</span><span>${st.f}</span></li><li><span>übersprungen</span><span>${st.s}</span></li><li><span><b>morgen fällig</b></span><span><b>${n}</b></span></li></ul></div>
+  <div class="row"><button class="btn" id="more" ${dueCards().length?"":"disabled"}>Noch eine Runde</button><button class="btn ghost" id="home">Übersicht</button></div>`;
+  $("#more").onclick=()=>{S.sess=buildSession();saveSess();S.view="card";render()};
+  $("#home").onclick=()=>{S.sess=null;saveSess();S.view="home";render()};
+}
+
+function render(){
+  if(S.view==="card"&&S.sess&&S.sess.i>=S.sess.ids.length)S.view="end";
+  if(S.view==="card"&&S.sess)cardView();else if(S.view==="end"&&S.sess)endView();else{S.view="home";home()}
+}
+
+/* ---------- spaced repetition ---------- */
+function finish(c,bew,fehlte){
+  const s=S.sess,cur=s.cur,t=today(),boxV=c.box||1;
+  let box=boxV,f,status="aktiv",next;
+  if(bew==="richtig"){if(boxV>=5){status="gelernt";f=t;next="Box 5 geschafft → gelernt"}else{box=boxV+1;f=addDays(t,INT[box]);next=`Box ${box} · wieder am ${de(f)}`}}
+  else if(bew==="teilweise"){f=addDays(t,1);next=`bleibt Box ${box} · morgen wieder`}
+  else{box=1;f=addDays(t,1);next="zurück in Box 1 · morgen wieder"}
+  cur.finalB=bew;cur.fehlte=bew==="richtig"?"":fehlte;cur.next=next;
+  s.stats[bew==="richtig"?"r":bew==="teilweise"?"t":"f"]++;
+  Object.assign(c,{box,faellig:f,zuletzt:t,letzte:bew,status});
+  if(bew!=="richtig")c.fehlte=fehlte||c.fehlte||"";
+  if(status==="gelernt")c.gelerntAm=t;
+  S.results.push({cardId:c.id,fach:c.fach,datum:t,zeit:new Date().toISOString(),antwort:cur.antwort,bewertung:bew,selbst:true,fehlte:cur.fehlte,kern:c.kern,frage:c.frage,boxVorher:boxV,boxNachher:box,faelligNeu:f});
+  persist();s.phase="final";saveSess();render();
+}
+function wire(c){
+  const s=S.sess,cur=s.cur,on=(id,fn)=>{const el=$("#"+id);if(el)el.onclick=fn};
+  const ta=$("#ans");if(ta)ta.oninput=()=>{cur.antwort=ta.value};
+  const mi=$("#miss");if(mi)mi.oninput=()=>{cur.miss=mi.value};
+  on("home",()=>{S.view="home";render()});
+  on("end",()=>{S.view="end";render()});
+  on("skip",()=>{s.stats.s++;s.i++;s.cur=null;s.phase="ask";saveSess();render()});
+  on("check",()=>{cur.antwort=cur.antwort.trim();s.phase="self";saveSess();render()});
+  on("idk",()=>{cur.antwort="weiß ich nicht";s.phase="self";saveSess();render()});
+  on("next",()=>{s.i++;s.cur=null;s.phase="ask";saveSess();render();window.scrollTo(0,0)});
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>finish(c,b.dataset.g,(cur.miss||"").trim()));
+}
+
+$("#file").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>importDeck(t,false)).catch(()=>{S.msg="Datei konnte nicht gelesen werden.";render()})};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();
+}
+</script>
+</body>
+</html>
