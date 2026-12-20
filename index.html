@@ -96,6 +96,7 @@ input[type=file]{display:none}
 <body>
 <div class="wrap" id="app"><p class="sub"><span class="spin"></span>Lade …</p></div>
 <input type="file" id="file" accept=".json,application/json">
+<input type="file" id="updatesFile" accept=".json,application/json">
 <script src="rep.js"></script>
 <script>
 {
@@ -115,6 +116,8 @@ const LS={get(k,d){try{const v=localStorage.getItem("rep:"+k);return v==null?d:J
 const S={cards:LS.get("cards",{}),deck:LS.get("deck",null),results:LS.get("results",[]),view:"home",sess:null,msg:"",pending:null};
 const persist=()=>{const ok=LS.set("cards",S.cards)&&LS.set("results",S.results);if(!ok)S.msg="Speichern auf dem Gerät fehlgeschlagen."};
 const historyById=LS.get("history",{});
+let edits=LS.get("edits",[]);
+const notes=LS.get("notes",[]);
 let bank;
 const saveSess=()=>LS.set("sess",{d:today(),s:S.sess});
 (()=>{
@@ -145,7 +148,7 @@ function currentQuestion(s,c){
     bank??=Rep.index(Object.values(S.cards));
     const quiz=Rep.makeQuiz(c,bank,s.formats,historyById[c.id]?.type);
     s.formats.push(quiz.type);
-    s.cur={quiz,antwort:"",selected:[]};
+    s.cur={quiz,shown:c.frage,antwort:"",selected:[]};
     historyById[c.id]={seen:Date.now(),type:quiz.type};
     LS.set("history",historyById);
     saveSess();
@@ -156,6 +159,16 @@ function currentQuestion(s,c){
 /* ---------- import / export ---------- */
 function importDeck(text,force){
   let o;try{o=JSON.parse(text)}catch(e){S.msg="Datei ist kein gültiges JSON.";return render()}
+  if(o?.typ==="rep-fragen"){
+    const result=Rep.mergeEdits(S.cards,edits,o.aenderungen);
+    if(!result?.changed)S.msg="Keine passenden neuen Fragen im aktuellen Stapel.";
+    else if(!LS.set("edits",result.edits))S.msg="Speichern der Änderungen fehlgeschlagen.";
+    else{
+      edits=result.edits;
+      S.msg=result.changed+" Fragen aktualisiert. Der Lernstand bleibt erhalten.";
+    }
+    return render();
+  }
   const list=Array.isArray(o)?o:o?.karten;
   if(!Array.isArray(list)||!list.length||!list[0]?.id){S.msg="Keine Karten in der Datei gefunden (erwartet: rep-deck.json).";return render()}
   if(unexported().length&&!force){S.pending=text;S.msg="";return render()}
@@ -165,15 +178,22 @@ function importDeck(text,force){
   S.pending=null;S.sess=null;saveSess();LS.set("deck",S.deck);persist();
   S.msg=`${Object.keys(cards).length} Karten geladen.`;render();
 }
-async function exportResults(){
-  const list=unexported();if(!list.length){S.msg="Nichts Neues zu exportieren.";return render()}
-  const t=today(),name=`rep-ergebnisse-${t}.json`;
+async function exportResults(review=false){
+  const since=addDays(today(),-29);
+  const list=review?[...S.results,...notes].filter(r=>r.datum>=since):
+    unexported().map(({fragenFeedback,optionen,...result})=>result);
+  if(!list.length){S.msg="Nichts Neues zu exportieren.";return render()}
+  const t=today(),name=`rep-${review?"feedback":"ergebnisse"}-${t}.json`;
   const data=JSON.stringify({exportiertAm:new Date().toISOString(),stapel:S.deck,anzahl:list.length,ergebnisse:list},null,1);
   const file=new File([data],name,{type:"application/json"});
   let done=false;
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});done=true}}
   catch(e){if(e&&e.name==="AbortError"){S.msg="Export abgebrochen.";return render()}}
   if(!done){const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);done=true}
+  if(review){
+    S.msg="Feedback-Datei erstellt. Nur privat teilen. Der Wochenexport bleibt unverändert.";
+    return render();
+  }
   S.results.forEach(r=>{if(!r.exportiert)r.exportiert=t});persist();
   S.msg=`${list.length} Antworten exportiert. Datei in Obsidian › Lernplan › App ablegen.`;render();
 }
@@ -213,6 +233,9 @@ function home(){
   ${S.sess?"":'<p class="sub">Freies Üben mischt alle Karten, ohne Boxen oder Fälligkeiten zu ändern.</p>'}
   <h2>Diese Woche</h2>${log?`<ul class="log"><li class="sub"><span>Tag · Fächer</span><span>r / t / f</span></li>${log}</ul>`:`<p class="sub">Noch keine Antworten.</p>`}`
   :`<div class="empty"><h2 style="margin-top:0">Noch kein Stapel</h2><p>Sonntags legt der Rep-Sync <b>rep-deck.json</b> in Obsidian › Lernplan › App ab. Die Datei hier laden.</p></div>`}
+  ${has?`<h2>Fragen verbessern</h2>
+  <div class="row"><button class="btn ghost" id="review">Feedback exportieren</button><button class="btn ghost" id="updates">Fragen laden</button></div>
+  <p class="sub">Enthält Fragen, Lösungen, Antworten und Hinweise der letzten 30 Tage. Nur privat teilen.</p>`:""}
   <h2>Wochen-Sync</h2>
   <p class="sub">Stapel: ${S.deck?`vom ${de(S.deck.geladenAm)}, gilt bis ${de(S.deck.gueltigBis)}`:"keiner"}${stale?' · <span class="err">neuen Stapel laden</span>':""} · ${ux} Antworten nicht exportiert</p>
   <div class="row"><button class="btn ghost" id="exp" ${ux?"":"disabled"}>Antworten exportieren</button><button class="btn ghost" id="imp">Stapel laden</button></div>
@@ -221,13 +244,16 @@ function home(){
   on("new",()=>begin(S.sess?.practice||!n));
   on("practice",()=>begin(true));
   on("go",()=>{S.msg="";S.view="card";render()});
-  on("exp",exportResults);on("exp2",exportResults);
+  on("exp",()=>exportResults());on("exp2",()=>exportResults());
+  on("review",()=>exportResults(true));
+  on("updates",()=>{$("#updatesFile").value="";$("#updatesFile").click()});
   on("force",()=>importDeck(S.pending,true));
   on("imp",()=>{S.msg="";$("#file").value="";$("#file").click()});
 }
 
 function cardView(){
-  const s=S.sess,c=S.cards[s.ids[s.i]];
+  const s=S.sess,base=S.cards[s.ids[s.i]];
+  const c=base&&(s.cur?{...base,frage:s.cur.shown??base.frage}:Rep.revise(base,edits));
   if(!c){s.i++;s.cur=null;s.phase="ask";saveSess();return render()}
   const block=Math.floor(s.i/3)+1,blocks=Math.ceil(s.ids.length/3);
   const pips=[1,2,3,4,5].map(b=>`<i class="${b<=(c.box||1)?"on":""}"></i>`).join("");
@@ -255,6 +281,9 @@ function cardView(){
     body=`<span class="verdict v-${esc(cur.finalB)}">${esc(cur.finalB)}</span>
     ${choice?`<div class="your">${esc(cur.antwort)}</div><p><b>Lösung</b> · ${esc(q.keys.join(" · "))}</p>${solution}`:cur.antwort==="weiß ich nicht"?solution:""}
     <div class="fb">${cur.fehlte&&!choice?`<p><b>Fehlte:</b> ${esc(cur.fehlte)}</p>`:""}<p class="sub">${esc(cur.next)}</p></div>
+    ${cur.resultTime?`<details><summary style="cursor:pointer;padding:10px 0">Feedback zur Frage${cur.note?" ✓":""}</summary>
+    <textarea id="questionNote" aria-label="Feedback zur Frage" rows="2" placeholder="Was war unklar oder zu leicht?">${esc(cur.note)}</textarea>
+    <span id="noteState" class="sub" role="status">Wird auf diesem Gerät gespeichert.</span></details>`:""}
     <div class="row"><button class="btn" id="next">${s.i+1<s.ids.length?"Nächste Karte":"Fertig"}</button></div>`;
   }
   $("#app").innerHTML=`<div class="top"><h1 style="font-size:26px">${s.practice?"Freies Üben":"Block "+block+"/"+blocks}</h1><button class="btn ghost small" id="home">Übersicht</button></div>
@@ -294,16 +323,18 @@ function finish(c,bew,fehlte){
   else{box=1;f=addDays(t,1);next="zurück in Box 1 · morgen wieder"}
   cur.finalB=bew;cur.fehlte=bew==="richtig"?"":fehlte;cur.next=next;
   s.stats[bew==="richtig"?"r":bew==="teilweise"?"t":"f"]++;
+  cur.resultTime=new Date().toISOString();
   s.phase="final";window.scrollTo(0,0);
   if(s.practice){
     cur.next="Freies Üben · Box und Termin unverändert";
     saveSess();return render();
   }
-  Object.assign(c,{box,faellig:f,zuletzt:t,letzte:bew,status});
-  if(bew!=="richtig")c.fehlte=fehlte||c.fehlte||"";
-  if(status==="gelernt")c.gelerntAm=t;
-  S.results.push({cardId:c.id,fach:c.fach,datum:t,zeit:new Date().toISOString(),antwort:cur.antwort,bewertung:bew,selbst:cur.quiz.type==="kurz",
-    format:cur.quiz.type,...(cur.quiz.gap?{lueckentext:cur.quiz.gap,vorschlag:cur.quiz.suggested,loesung:cur.quiz.keys}:{}),
+  const stored=S.cards[c.id];
+  Object.assign(stored,{box,faellig:f,zuletzt:t,letzte:bew,status});
+  if(bew!=="richtig")stored.fehlte=fehlte||stored.fehlte||"";
+  if(status==="gelernt")stored.gelerntAm=t;
+  S.results.push({cardId:c.id,fach:c.fach,datum:t,zeit:cur.resultTime,antwort:cur.antwort,bewertung:bew,selbst:cur.quiz.type==="kurz",
+    format:cur.quiz.type,...(cur.quiz.gap?{lueckentext:cur.quiz.gap,optionen:cur.quiz.options,vorschlag:cur.quiz.suggested,loesung:cur.quiz.keys}:{}),
     fehlte:cur.fehlte,kern:c.kern,frage:c.frage,boxVorher:boxV,boxNachher:box,faelligNeu:f});
   persist();saveSess();render();
 }
@@ -313,6 +344,24 @@ function wire(c){
     const el=$("#"+id);
     if(el)el.oninput=()=>{cur[key]=el.value;saveSess()};
   }
+  const note=$("#questionNote");
+  if(note)note.oninput=()=>{
+    cur.note=note.value;
+    const list=s.practice?notes:S.results;
+    const index=list.findIndex(r=>r.zeit===cur.resultTime&&r.cardId===c.id);
+    const value=cur.note.trim();
+    if(s.practice){
+      const entry={cardId:c.id,fach:c.fach,datum:today(),zeit:cur.resultTime,frage:c.frage,
+        kern:c.kern,format:q.type,lueckentext:q.gap,optionen:q.options,vorschlag:q.suggested,
+        loesung:q.keys,fragenFeedback:value,freiesUeben:true};
+      if(index>=0)list.splice(index,1);
+      if(value)list.push(entry);
+    }else if(index>=0){
+      list[index].fragenFeedback=value;
+    }
+    const ok=LS.set(s.practice?"notes":"results",list)&&saveSess();
+    $("#noteState").textContent=ok?"Lokal gespeichert · über Feedback exportieren teilen":"Speichern fehlgeschlagen.";
+  };
   const inputs=[...document.querySelectorAll('input[name="answer"]')];
   function update(){
     cur.selected=inputs.filter(el=>el.checked).map(el=>q.options[el.value]);
@@ -350,6 +399,14 @@ function wire(c){
   document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>finish(c,b.dataset.g,(cur.miss||"").trim()));
 }
 
+$("#updatesFile").onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    const text=await file.text();
+    if(JSON.parse(text)?.typ==="rep-fragen")return importDeck(text,false);
+  }catch{}
+  S.msg="Keine gültige Datei mit Fragenänderungen.";render();
+};
 $("#file").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>importDeck(t,false)).catch(()=>{S.msg="Datei konnte nicht gelesen werden.";render()})};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 render();

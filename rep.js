@@ -124,6 +124,33 @@ const Rep = (() => {
     if (hits === q.correct.length && selected.length === hits) return "richtig";
     return hits && selected.length <= q.correct.length ? "teilweise" : "falsch";
   }
-  return {pick, index, makeQuiz, grade, plain, types};
+  // Änderungen nur für genau die Frage und den Antwortkern übernehmen,
+  // auf denen die Überarbeitung beruht. Der Wochenstapel bleibt unverändert.
+  function revise(card, edits) {
+    let frage=card.frage;
+    for (const edit of edits) {
+      if (String(edit.cardId) !== String(card.id) || edit.vorher !== frage ||
+          JSON.stringify(edit.kern) !== JSON.stringify(card.kern)) continue;
+      frage=edit.frage;
+    }
+    return frage===card.frage ? card : {...card,frage};
+  }
+  function mergeEdits(cards, previous, incoming) {
+    if (!Array.isArray(incoming) || !incoming.length) return null;
+    const edits=[...previous];
+    let changed=0;
+    for (const item of incoming) {
+      if (!item || typeof item.frage !== "string" || !item.frage.trim()
+          || item.frage.length>1000 || typeof item.vorher !== "string"
+          || item.kern==null || !Object.hasOwn(cards,item.cardId)) continue;
+      const current=revise(cards[item.cardId],edits);
+      const edit={cardId:current.id,vorher:item.vorher,kern:item.kern,frage:item.frage.trim()};
+      if (revise(current,[edit])===current) continue;
+      edits.push(edit);
+      changed++;
+    }
+    return {edits, changed};
+  }
+  return {pick, index, makeQuiz, grade, plain, types, revise, mergeEdits};
 })();
 if (typeof module !== "undefined") module.exports = Rep;

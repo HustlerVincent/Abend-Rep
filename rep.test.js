@@ -58,3 +58,17 @@ test("Fallback for formulas, missing answers and decks without alternatives",()=
   }
   assert.equal(Rep.plain(["[[Mechanik|Kraft]]","**Masse**"]),"Kraft\nMasse");
 });
+
+test("Only patch matching questions; never overwrite progress or stale cards",()=>{
+  const deck={A:{id:"A",frage:"Alt?",kern:["Kraft","Weg"],box:4,faellig:"2030-01-01"}};
+  const item={cardId:"A",vorher:"Alt?",kern:["Kraft","Weg"],frage:"Neu?",box:1};
+  const first=Rep.mergeEdits(deck,[],[item,{...item,cardId:"B"},null]);
+  assert.equal(first.changed,1);
+  assert.deepEqual(Rep.revise(deck.A,first.edits),{...deck.A,frage:"Neu?"});
+  assert.equal(deck.A.frage,"Alt?");
+  const stale={...deck.A,kern:"Anderer Inhalt"};
+  assert.equal(Rep.revise(stale,first.edits),stale);
+  assert.equal(Rep.mergeEdits(deck,first.edits,[item]).changed,0);
+  const next=Rep.mergeEdits(deck,first.edits,[{...item,vorher:"Neu?",frage:"Noch kürzer?"}]);
+  assert.equal(Rep.revise(deck.A,next.edits).frage,"Noch kürzer?");
+});
