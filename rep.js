@@ -151,6 +151,32 @@ const Rep = (() => {
     }
     return {edits, changed};
   }
-  return {pick, index, makeQuiz, grade, plain, types, revise, mergeEdits};
+  // Von Hand geschriebene Frage: erste Option ist richtig, Reihenfolge wird gemischt.
+  function kernQuiz(c) {
+    const q = c.quiz;
+    if (!q || !Array.isArray(q.optionen) || q.optionen.length < 2 || q.optionen.some(o => typeof o !== "string" || !o)
+        || new Set(q.optionen).size !== q.optionen.length) return null;
+    return {type:"einzel", kern:true, options:shuffle(q.optionen), correct:[q.optionen[0]],
+      keys:[q.optionen[0]], warum:q.warum || "", bild:q.bild, danach:q.bildDanach};
+  }
+  // Der Wochen-Sync kennt nur Karten. Kernfragen bleiben, solange der Antwortkern gleich ist.
+  function keepQuiz(cards, before) {
+    for (const c of Object.values(cards)) {
+      const old = before[c.id];
+      if (!c.quiz && old?.quiz && plain(old.kern) === plain(c.kern)) c.quiz = old.quiz;
+    }
+  }
+  // Steht eine Prüfung an, kommt die halbe Runde aus ihrem Stoff.
+  function pickFocus(cards, history, limit, subjects, inFocus) {
+    const near = cards.filter(inFocus), rest = cards.filter(c => !inFocus(c));
+    if (!near.length) return pick(cards, history, limit, subjects);
+    const b = pick(rest, history, Math.min(rest.length, Math.floor(limit / 2)), subjects);
+    const a = pick(near, history, limit - b.length);
+    if (a.length + b.length < limit) b.push(...pick(rest.filter(c => !b.includes(c.id)), history, limit - a.length - b.length));
+    const out = [];
+    while (a.length || b.length) { if (a.length) out.push(a.shift()); if (b.length) out.push(b.shift()); }
+    return out;
+  }
+  return {kernQuiz, keepQuiz, pickFocus, pick, index, makeQuiz, grade, plain, types, revise, mergeEdits};
 })();
 if (typeof module !== "undefined") module.exports = Rep;

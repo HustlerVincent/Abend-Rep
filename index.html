@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#eceef1;--card:#fff;--ink:#15171a;--mute:#5d636b;--line:#d7dde5;--rule:#cfe0f3;--red:#e0303a;--ok:#1f8a4c;--mid:#b8740a;--bad:#c62832;--PRT:#e8702a;--GTE:#2f6fe0;--MA3:#8a4fd8;--PIM:#1d9a6c;--CAD:#0f9bb0;--TD1:#9b6a3c;--X:#777}
-@media (prefers-color-scheme:dark){:root{--bg:#111315;--card:#1b1e22;--ink:#eef0f2;--mute:#9aa1a9;--line:#2c3138;--rule:#24344a;--ok:#43c07a;--mid:#f0a63a;--bad:#ff5a63}}
+:root{color-scheme:light dark;--bg:#eceef1;--card:#fff;--ink:#15171a;--mute:#5d636b;--line:#d7dde5;--rule:#cfe0f3;--soft:#e9edf2;--red:#d92b35;--ok:#1f8a4c;--mid:#b8740a;--bad:#c62832;--PRT:#e8702a;--GTE:#2f6fe0;--MA3:#8a4fd8;--PIM:#1d9a6c;--CAD:#0f9bb0;--TD1:#9b6a3c;--X:#777}
+@media (prefers-color-scheme:dark){:root{--bg:#111315;--card:#1b1e22;--ink:#eef0f2;--mute:#9aa1a9;--line:#2c3138;--rule:#24344a;--soft:#2a3038;--red:#ff6169;--ok:#43c07a;--mid:#f0a63a;--bad:#ff5a63}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -90,6 +90,35 @@ label{display:block;font-weight:600;margin:18px 0 6px}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes s{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.bild svg{display:block;width:100%;height:auto;max-height:230px;overflow:visible}
+.bild path,.bild rect,.bild circle,.bild ellipse{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.bild .k{stroke:var(--ink)}.bild .m{stroke:var(--mute);stroke-width:1.1}.bild .a{stroke:var(--c)}.bild .r{stroke:var(--red)}.bild .g{stroke:var(--ok)}
+.bild .d{stroke-width:2.2}.bild .d3{stroke-width:3}.bild .d5{stroke-width:5}
+.bild .s{stroke-dasharray:9 4 2 4}.bild .s2{stroke-dasharray:5 5}
+.bild .h,.bild .h0{fill:var(--soft)}.bild .w{fill:var(--card)}
+.bild .h2{fill:color-mix(in srgb,var(--c) 22%,transparent)}.bild .r.h2{fill:color-mix(in srgb,var(--red) 16%,transparent)}.bild .g.h2{fill:color-mix(in srgb,var(--ok) 18%,transparent)}
+.bild .r.h0{fill:color-mix(in srgb,var(--red) 10%,transparent);stroke:none}
+.bild .fk{fill:var(--ink)}.bild .fa{fill:var(--c)}.bild .fr{fill:var(--red)}.bild .fg{fill:var(--ok)}.bild .fm{fill:var(--mute)}
+.bild .t{font:600 14px Inter,system-ui,sans-serif;fill:var(--ink)}.bild .k1{font-size:12.5px;font-weight:500}.bild .gross{font-size:26px;font-weight:800}
+.bild .ta{fill:var(--c)}.bild .tr{fill:var(--red)}.bild .tg{fill:var(--ok)}
+.bild{margin:16px 0 0}.bild img{display:block;width:100%;max-height:260px;object-fit:contain;background:#fff;border-radius:8px}
+.seg{display:flex;gap:4px;flex:1}.seg i{flex:1;height:7px;border-radius:4px;background:var(--line)}.seg .now{background:var(--ink)}.seg .richtig{background:var(--ok)}.seg .teilweise{background:var(--mid)}.seg .falsch{background:var(--bad)}
+.kern.kk{padding-bottom:22px}.kern.kk::after{display:none}
+.opts{display:grid;gap:9px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:500 16px/1.35 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
+.opt:hover:not(:disabled){border-color:var(--mute)}.opt:active:not(:disabled){transform:scale(.985)}
+.opt span{flex:1}.opt em{font:600 13px Inter,sans-serif;font-style:normal;white-space:nowrap}
+.opt:disabled{cursor:default;color:var(--mute)}
+.opt.ja{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--card));color:var(--ink)}.opt.ja em{color:var(--ok)}
+.opt.nein{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 11%,var(--card));color:var(--ink)}.opt.nein em{color:var(--bad)}
+.opts.pics{grid-template-columns:repeat(2,minmax(0,1fr))}.pics .opt{flex-direction:column;gap:6px;padding:10px}.pics .bild{width:100%;margin:0}.pics .bild svg{max-height:112px}
+.warum{margin-top:16px;font-size:16px}.warum b{display:block;font:700 18px Archivo,sans-serif;margin-bottom:2px}
+.abk{margin-top:10px;font-size:14px;color:var(--mute)}
+.fuss{position:sticky;bottom:0;margin-top:16px;padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--bg);display:flex;gap:10px}.fuss .btn{white-space:nowrap}.fuss #next{flex:1}
+.text{background:none;border:0;color:var(--mute);font:500 15px Inter,sans-serif;padding:12px 4px;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.fokus{margin-top:18px;padding-left:14px;border-left:3px solid var(--red)}.fokus b{font:700 18px Archivo,sans-serif}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 input[type=file]{display:none}
 </style>
 </head>
@@ -97,6 +126,7 @@ input[type=file]{display:none}
 <div class="wrap" id="app"><p class="sub"><span class="spin"></span>Lade …</p></div>
 <input type="file" id="file" accept=".json,application/json">
 <input type="file" id="updatesFile" accept=".json,application/json">
+<script src="bilder.js"></script>
 <script src="rep.js"></script>
 <script>
 {
@@ -130,13 +160,20 @@ const saveSess=()=>LS.set("sess",{d:today(),s:S.sess});
 })();
 
 const fachVar=f=>["PRT","GTE","MA3","PIM","CAD","TD1"].includes(f)?"var(--"+f+")":"var(--X)";
-const active=()=>Object.values(S.cards).filter(c=>c.status!=="gelernt");
+const active=()=>pool0().filter(c=>c.status!=="gelernt");
 const dueCards=()=>{const t=today();return active().filter(c=>(c.faellig||"")<=t)};
 const unexported=()=>S.results.filter(r=>!r.exportiert);
-const roundSize=()=>new Date().getDay()===0?20:12;
+let alle=LS.get("alle",false);
+// Kernfragen sind von Hand geschrieben (Feld quiz). Der Rest bleibt mit Lernstand liegen.
+const pool0=()=>{const a=Object.values(S.cards),k=a.filter(c=>c.quiz);return alle||!k.length?a:k};
+const kernModus=()=>!alle&&Object.values(S.cards).some(c=>c.quiz);
+const roundSize=()=>{const so=new Date().getDay()===0;return kernModus()?(so?12:8):(so?20:12)};
+const fokus=()=>{const f=S.deck?.fokus;return f&&f.bis>=today()?f:null};
+const imFokus=c=>{const f=fokus();return !!f&&c.fach===f.fach&&(!f.kap?.length||f.kap.includes(c.kap))};
+const eff=c=>c?.quiz?{...c,frage:c.quiz.frage}:c;
 function buildSession(practice=false){
-  const pool=practice?Object.values(S.cards):dueCards();
-  const ids=Rep.pick(pool,historyById,roundSize(),practice?[]:WEEK[new Date().getDay()]);
+  const pool=practice?pool0():dueCards(),size=roundSize(),day=practice?[]:WEEK[new Date().getDay()];
+  const ids=Rep.pickFocus(pool,historyById,size,day,imFokus);
   return {ids,i:0,practice,formats:[],phase:"ask",stats:{r:0,t:0,f:0,s:0},cur:null};
 }
 function begin(practice=false){
@@ -146,7 +183,7 @@ function begin(practice=false){
 function currentQuestion(s,c){
   if(!s.cur){
     bank??=Rep.index(Object.values(S.cards));
-    const quiz=Rep.makeQuiz(c,bank,s.formats,historyById[c.id]?.type);
+    const quiz=Rep.kernQuiz(c)||Rep.makeQuiz(c,bank,s.formats,historyById[c.id]?.type);
     s.formats.push(quiz.type);
     s.cur={quiz,shown:c.frage,antwort:"",selected:[]};
     historyById[c.id]={seen:Date.now(),type:quiz.type};
@@ -160,7 +197,7 @@ function currentQuestion(s,c){
 function importDeck(text,force){
   let o;try{o=JSON.parse(text)}catch(e){S.msg="Datei ist kein gültiges JSON.";return render()}
   if(o?.typ==="rep-fragen"){
-    const result=Rep.mergeEdits(S.cards,edits,o.aenderungen);
+    const result=Rep.mergeEdits(Object.fromEntries(Object.entries(S.cards).map(([k,c])=>[k,eff(c)])),edits,o.aenderungen);
     if(!result?.changed)S.msg="Keine passenden neuen Fragen im aktuellen Stapel.";
     else if(!LS.set("edits",result.edits))S.msg="Speichern der Änderungen fehlgeschlagen.";
     else{
@@ -174,9 +211,11 @@ function importDeck(text,force){
   if(unexported().length&&!force){S.pending=text;S.msg="";return render()}
   const cards={};list.forEach(c=>{if(c&&c.id&&c.frage)cards[c.id]={...c,box:Number(c.box)||1,status:c.status||"aktiv"}});
   if(!Object.keys(cards).length){S.msg="Keine gültigen Karten mit Fragen gefunden.";return render()}
-  bank=null;S.cards=cards;S.deck={geladenAm:o.geladenAm||today(),gueltigBis:o.gueltigBis||addDays(today(),6),importiert:today()};
+  Rep.keepQuiz(cards,S.cards);
+  bank=null;S.cards=cards;S.deck={geladenAm:o.geladenAm||today(),gueltigBis:o.gueltigBis||addDays(today(),6),importiert:today(),fokus:o.fokus||S.deck?.fokus||null};
   S.pending=null;S.sess=null;saveSess();LS.set("deck",S.deck);persist();
-  S.msg=`${Object.keys(cards).length} Karten geladen.`;render();
+  const kn=Object.values(cards).filter(c=>c.quiz).length;
+  S.msg=kn?`${kn} Kernfragen geladen, ${Object.keys(cards).length-kn} weitere Karten ruhen mit Lernstand.`:`${Object.keys(cards).length} Karten geladen.`;render();
 }
 async function exportResults(review=false){
   const since=addDays(today(),-29);
@@ -209,12 +248,13 @@ function home(){
   const fs=[...new Set([...todayF,...Object.keys(byF)])];
   const chips=fs.map(f=>`<span class="chip ${todayF.includes(f)?"today":""}" style="--c:${fachVar(f)}"><i></i>${esc(f)} · ${byF[f]||0}</span>`).join("");
   const days={};S.results.forEach(r=>{const d=days[r.datum]||(days[r.datum]={r:0,t:0,f:0,F:new Set()});d[r.bewertung==="richtig"?"r":r.bewertung==="teilweise"?"t":"f"]++;d.F.add(r.fach)});
+  const tage=fokus()?Math.round((Date.parse(fokus().bis)-Date.parse(t))/864e5):0;
   const log=Object.keys(days).sort().reverse().slice(0,7).map(d=>`<li><span>${de(d)} · ${esc([...days[d].F].join(", "))}</span><span>${days[d].r} / ${days[d].t} / ${days[d].f}</span></li>`).join("");
   const n=Math.min(due.length,roundSize()),ux=unexported().length;
   const stale=S.deck&&S.deck.gueltigBis&&S.deck.gueltigBis<t;
-  const has=Object.keys(S.cards).length,learned=has-active().length;
+  const has=pool0().length,learned=has-active().length;
   const answered=new Set(S.results.map(r=>String(r.cardId)));
-  const covered=Object.values(S.cards).filter(c=>c.zuletzt||c.status==="gelernt"||answered.has(String(c.id))).length;
+  const covered=pool0().filter(c=>c.zuletzt||c.status==="gelernt"||answered.has(String(c.id))).length;
   $("#app").innerHTML=`
   <div class="top"><div><h1>Abend-Rep</h1><div class="sub">${new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</div></div></div>
   ${S.pending?`<div class="note warn">Es gibt ${ux} Antworten, die noch nicht exportiert sind. Erst exportieren, sonst fehlen sie im Vault.<div class="row"><button class="btn" id="exp2">Erst exportieren</button><button class="btn ghost" id="force">Trotzdem laden</button></div></div>`:""}
@@ -226,16 +266,18 @@ function home(){
     <div class="lab"><span>Box 1</span><span>2 · 3 T</span><span>3 · 7 T</span><span>4 · 14 T</span><span>5 · 30 T</span></div>
     <div class="progress"><span>${covered} von ${has} bearbeitet</span><progress aria-label="Bearbeitete Karten" value="${covered}" max="${has}"></progress><span>${learned} gelernt</span></div>
   </div>
+  ${fokus()?`<div class="fokus"><b>${esc(fokus().name)} ${tage===0?"heute":tage===1?"morgen":"in "+tage+" Tagen"}</b><div class="sub">${due.filter(imFokus).length} Fragen offen, jede Runde zur Hälfte daraus</div></div>`:""}
   <div class="chips">${chips||'<span class="sub">Nichts fällig.</span>'}</div>
   <div class="row">
-    ${S.sess?`<button class="btn" id="go">${S.sess.practice?"Übung fortsetzen":"Weiter"} · ${S.sess.i+1}/${S.sess.ids.length}</button><button class="btn ghost" id="new">Neu mischen</button>`:`${n?`<button class="btn" id="new">Start · ${n} ${n===1?"Karte":"Karten"}</button>`:""}<button class="btn ${n?"ghost":""}" id="practice">Freies Üben</button>`}
+    ${S.sess?`<button class="btn" id="go">${S.sess.practice?"Übung fortsetzen":"Weiter"} · ${S.sess.i+1}/${S.sess.ids.length}</button><button class="btn ghost" id="new">Neu mischen</button>`:`${n?`<button class="btn" id="new">Start · ${n} ${n===1?"Frage":"Fragen"}</button>`:""}<button class="btn ${n?"ghost":""}" id="practice">Freies Üben</button>`}
   </div>
-  ${S.sess?"":'<p class="sub">Freies Üben mischt alle Karten, ohne Boxen oder Fälligkeiten zu ändern.</p>'}
   <h2>Diese Woche</h2>${log?`<ul class="log"><li class="sub"><span>Tag · Fächer</span><span>r / t / f</span></li>${log}</ul>`:`<p class="sub">Noch keine Antworten.</p>`}`
   :`<div class="empty"><h2 style="margin-top:0">Noch kein Stapel</h2><p>Sonntags legt der Rep-Sync <b>rep-deck.json</b> in Obsidian › Lernplan › App ab. Die Datei hier laden.</p></div>`}
-  ${has?`<h2>Fragen verbessern</h2>
+  ${has?`<details><summary>Mehr</summary>
+  <p class="sub">Freies Üben ändert weder Boxen noch Termine.</p>
+  <div class="row"><button class="btn ghost" id="modus">${alle?"Nur Kernfragen":`Alle ${Object.keys(S.cards).length} Karten`}</button></div>
   <div class="row"><button class="btn ghost" id="review">Feedback exportieren</button><button class="btn ghost" id="updates">Fragen laden</button></div>
-  <p class="sub">Enthält Fragen, Lösungen, Antworten und Hinweise der letzten 30 Tage. Nur privat teilen.</p>`:""}
+  <p class="sub">Enthält Fragen, Lösungen, Antworten und Hinweise der letzten 30 Tage. Nur privat teilen.</p></details>`:""}
   <h2>Wochen-Sync</h2>
   <p class="sub">Stapel: ${S.deck?`vom ${de(S.deck.geladenAm)}, gilt bis ${de(S.deck.gueltigBis)}`:"keiner"}${stale?' · <span class="err">neuen Stapel laden</span>':""} · ${ux} Antworten nicht exportiert</p>
   <div class="row"><button class="btn ghost" id="exp" ${ux?"":"disabled"}>Antworten exportieren</button><button class="btn ghost" id="imp">Stapel laden</button></div>
@@ -243,6 +285,7 @@ function home(){
   const on=(id,fn)=>{const el=$("#"+id);if(el)el.onclick=fn};
   on("new",()=>begin(S.sess?.practice||!n));
   on("practice",()=>begin(true));
+  on("modus",()=>{alle=!alle;LS.set("alle",alle);S.sess=null;saveSess();S.msg="";render();window.scrollTo(0,0)});
   on("go",()=>{S.msg="";S.view="card";render()});
   on("exp",()=>exportResults());on("exp2",()=>exportResults());
   on("review",()=>exportResults(true));
@@ -253,11 +296,12 @@ function home(){
 
 function cardView(){
   const s=S.sess,base=S.cards[s.ids[s.i]];
-  const c=base&&(s.cur?{...base,frage:s.cur.shown??base.frage}:Rep.revise(base,edits));
+  const c=base&&(s.cur?{...base,frage:s.cur.shown??base.frage}:Rep.revise(eff(base),edits));
   if(!c){s.i++;s.cur=null;s.phase="ask";saveSess();return render()}
   const block=Math.floor(s.i/3)+1,blocks=Math.ceil(s.ids.length/3);
   const pips=[1,2,3,4,5].map(b=>`<i class="${b<=(c.box||1)?"on":""}"></i>`).join("");
   const cur=currentQuestion(s,c),q=cur.quiz,choice=q.type!=="kurz";
+  if(q.kern)return kernView(s,c,cur,q);
   const labels={kurz:"Kurzantwort",einzel:"Single Choice · 1 Begriff",mehrfach:"Multiple Choice · 2 Begriffe",wahr:"Richtig oder falsch?"};
   const prompt=q.type==="wahr"?esc(q.gap).replaceAll("___",()=>"<b>"+esc(q.suggested)+"</b>"):
     esc(q.gap).replaceAll("___","<strong>___</strong>");
@@ -292,10 +336,54 @@ function cardView(){
   <p class="q">${esc(c.frage)}</p>
   ${choice&&s.phase==="ask"?`<div class="gap">${prompt}</div>
   ${q.type==="wahr"?`<div class="sub">Stimmt der markierte Begriff mit dem Antwortkern überein?</div>`:`<div class="sub">${q.type==="mehrfach"?"Welche zwei Begriffe fehlen":"Welcher Begriff fehlt"} im Antwortkern?</div>`}`:""}
+  ${kartenBild(c)}
   ${source?`<div class="src">${esc(source)}</div>`:""}</div>
   ${body}`;
   wire(c);
 }
+// SVG aus dem Stapel nur als Bild laden: darin eingebettete Skripte laufen dann nicht.
+const kartenBild=c=>c.bild?`<div class="bild"><img alt="Skizze zur Frage" src="data:image/svg+xml,${encodeURIComponent(c.bild)}"></div>`:"";
+const bild=(name,c)=>name==="@karte"?kartenBild(c):Object.hasOwn(Bilder,name||"")?`<div class="bild">${Bilder[name]}</div>`:"";
+const optText=o=>o[0]==="#"?(Bilder[o.slice(1)]?.match(/aria-label="([^"]*)"/)?.[1]||o):o;
+const ABK={CAD:"Konstruktion am Rechner",CAP:"rechnergestützte Arbeitsplanung",CAM:"rechnergestützte Fertigung",CAQ:"rechnergestützte Qualitätssicherung",CAx:"alle technischen CA-Systeme",PPS:"Produktionsplanung und -steuerung",CIM:"rechnerintegrierte Fertigung",EPK:"ereignisgesteuerte Prozesskette",BPMN:"Notation für Geschäftsprozesse",ERP:"Planung aller Unternehmensressourcen",MES:"Fertigungsleitsystem",RFID:"Erkennung per Funk",XOR:"entweder oder",WIG:"Wolfram-Inertgas-Schweißen",MAG:"Metall-Aktivgas-Schweißen",PP:"Polypropylen",NC:"numerische Steuerung",NX:"CAD/CAM-Programm von Siemens","TB":"Tabellenbuch (Roloff/Matek)"};
+function abk(text){
+  const hits=Object.keys(ABK).filter(k=>new RegExp("(^|[^\\p{L}\\d])"+k+"(?![\\p{L}\\d])","u").test(text));
+  return hits.length?`<p class="abk">${hits.map(k=>`<b>${esc(k)}</b> ${esc(ABK[k])}`).join(" · ")}</p>`:"";
+}
+function kernView(s,c,cur,q){
+  const done=s.phase==="final",pics=q.options.some(o=>o[0]==="#"),pick=cur.selected[0];
+  const opts=q.options.map((o,i)=>{
+    const ja=done&&o===q.correct[0],nein=done&&o===pick&&!ja;
+    return `<button class="opt ${ja?"ja":nein?"nein":""}" data-o="${i}" ${done?"disabled":""}>${o[0]==="#"?bild(o.slice(1),c):`<span>${esc(o)}</span>`}${ja?"<em>Richtig</em>":nein?"<em>Deine Wahl</em>":""}</button>`}).join("");
+  const seg=s.ids.map((_,i)=>`<i class="${s.log?.[i]||(i===s.i?"now":"")}"></i>`).join("");
+  const alles=[c.frage,...q.options.map(optText),q.warum].join(" ");
+  $("#app").innerHTML=`<div class="meta" style="margin-top:0"><span class="seg" role="img" aria-label="Frage ${s.i+1} von ${s.ids.length}">${seg}</span><button class="btn ghost small" id="home">Übersicht</button></div>
+  <div class="kk kern" style="--c:${fachVar(c.fach)}"><span class="tab">${esc(c.fach)}${s.practice?" · Übung":""}</span>
+  <p class="q">${esc(c.frage)}</p>${bild(done&&q.danach||q.bild,c)}</div>
+  <div class="opts ${pics?"pics":""}" style="--c:${fachVar(c.fach)}">${opts}</div>
+  ${done?`<div class="warum" role="status"><b>${cur.finalB==="richtig"?"Richtig":cur.geraten?"Geraten":cur.antwort==="weiß ich nicht"?"Lösung":"Falsch"}</b>${esc(q.warum)}</div>${abk(alles)}
+  <details><summary>Mehr zur Karte</summary><p class="sub">${esc(cur.next)} · ${esc(c.id)} · ${esc(clean(c.quelle))}</p>
+  <div class="note"><b>Antwortkern</b>\n${esc(Rep.plain(c.kern))}</div>${c.feedback?`<div class="note ex"><b>Feedback zur letzten Antwort</b>\n${esc(c.feedback)}</div>`:""}
+  <textarea id="questionNote" aria-label="Feedback zur Frage" rows="2" placeholder="Was war unklar oder zu leicht?">${esc(cur.note)}</textarea><span id="noteState" class="sub" role="status"></span></details>
+  <div class="fuss">${cur.finalB==="richtig"?'<button class="btn ghost" id="geraten">War geraten</button>':""}<button class="btn" id="next">${s.i+1<s.ids.length?"Weiter":"Fertig"}</button></div>`
+  :`<div style="display:flex;justify-content:space-between"><button class="text" id="idk">Weiß ich nicht</button><button class="text" id="skip">Überspringen</button></div>`}`;
+  wire(c);
+  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
+    const o=q.options[b.dataset.o];cur.selected=[o];cur.antwort=optText(o);
+    const bew=Rep.grade(q,cur.selected);finish(c,bew,bew==="richtig"?"":optText(q.correct[0]));
+  });
+  const g=$("#geraten");if(g)g.onclick=()=>{
+    s.stats.r--;cur.geraten=true;
+    if(!s.practice){Object.assign(S.cards[c.id],cur.vorher);const i=S.results.findIndex(r=>r.zeit===cur.resultTime&&r.cardId===c.id);if(i>=0)S.results.splice(i,1)}
+    finish(S.cards[c.id]?{...c,...cur.vorher}:c,"teilweise","geraten");
+  };
+}
+document.addEventListener("keydown",e=>{
+  if(S.view!=="card"||e.metaKey||e.ctrlKey||e.altKey||/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName))return;
+  const o=/^[1-9]$/.test(e.key)&&document.querySelector(`[data-o="${e.key-1}"]:not(:disabled)`);
+  if(o)return o.click();
+  if(e.key==="Enter"&&!/^(BUTTON|SUMMARY)$/.test(e.target.tagName))$(".fuss #next")?.click();
+});
 
 
 function endView(){
@@ -324,17 +412,19 @@ function finish(c,bew,fehlte){
   cur.finalB=bew;cur.fehlte=bew==="richtig"?"":fehlte;cur.next=next;
   s.stats[bew==="richtig"?"r":bew==="teilweise"?"t":"f"]++;
   cur.resultTime=new Date().toISOString();
-  s.phase="final";window.scrollTo(0,0);
+  (s.log??=[])[s.i]=bew;
+  s.phase="final";if(!cur.quiz.kern)window.scrollTo(0,0);
   if(s.practice){
     cur.next="Freies Üben · Box und Termin unverändert";
     saveSess();return render();
   }
   const stored=S.cards[c.id];
+  cur.vorher={box:boxV,faellig:stored.faellig,zuletzt:stored.zuletzt||"",letzte:stored.letzte||"",status:stored.status,fehlte:stored.fehlte||""};
   Object.assign(stored,{box,faellig:f,zuletzt:t,letzte:bew,status});
   if(bew!=="richtig")stored.fehlte=fehlte||stored.fehlte||"";
   if(status==="gelernt")stored.gelerntAm=t;
   S.results.push({cardId:c.id,fach:c.fach,datum:t,zeit:cur.resultTime,antwort:cur.antwort,bewertung:bew,selbst:cur.quiz.type==="kurz",
-    format:cur.quiz.type,...(cur.quiz.gap?{lueckentext:cur.quiz.gap,optionen:cur.quiz.options,vorschlag:cur.quiz.suggested,loesung:cur.quiz.keys}:{}),
+    format:cur.quiz.type,...(cur.quiz.kern?{kernfrage:true,loesung:cur.quiz.correct.map(optText)}:{}),...(cur.quiz.gap?{lueckentext:cur.quiz.gap,optionen:cur.quiz.options,vorschlag:cur.quiz.suggested,loesung:cur.quiz.keys}:{}),
     fehlte:cur.fehlte,kern:c.kern,frage:c.frage,boxVorher:boxV,boxNachher:box,faelligNeu:f});
   persist();saveSess();render();
 }
@@ -391,7 +481,7 @@ function wire(c){
       finish(c,result,result==="richtig"?"":q.keys.filter(k=>!cur.selected.includes(k)).join(", "));
     }
   });
-  on("idk",()=>{cur.antwort="weiß ich nicht";finish(c,"falsch",q.keys?.join(", ")||"")});
+  on("idk",()=>{cur.antwort="weiß ich nicht";finish(c,"falsch",q.kern?optText(q.correct[0]):q.keys?.join(", ")||"")});
   function advance(){
     s.i++;s.cur=null;s.phase="ask";saveSess();render();window.scrollTo(0,0);
   }

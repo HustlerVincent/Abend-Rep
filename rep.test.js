@@ -72,3 +72,22 @@ test("Only patch matching questions; never overwrite progress or stale cards",()
   const next=Rep.mergeEdits(deck,first.edits,[{...item,vorher:"Neu?",frage:"Noch kürzer?"}]);
   assert.equal(Rep.revise(deck.A,next.edits).frage,"Noch kürzer?");
 });
+
+test("Kernfragen: erste Option richtig, Sync behält sie nur bei gleichem Antwortkern",()=>{
+  const quiz={frage:"?",optionen:["Ja","Nein","Nie"],warum:"Darum."};
+  for(let i=0;i<20;i++){const q=Rep.kernQuiz({quiz});assert.equal(Rep.grade(q,["Ja"]),"richtig");assert.equal(Rep.grade(q,["Nein"]),"falsch");}
+  assert.equal(Rep.kernQuiz({quiz:{optionen:["Ja"]}}),null);
+  assert.equal(Rep.kernQuiz({}),null);
+  const neu={A:{id:"A",kern:"x"},B:{id:"B",kern:"neu"},C:{id:"C",kern:"z"}};
+  Rep.keepQuiz(neu,{A:{kern:"x",quiz},B:{kern:"alt",quiz}});
+  assert.equal(neu.A.quiz,quiz);assert.equal(neu.B.quiz,undefined);assert.equal(neu.C.quiz,undefined);
+});
+
+test("Prüfungsfokus: halbe Runde, keine Dopplung, füllt auf",()=>{
+  const deck=Array.from({length:30},(_,id)=>({id,fach:id<10?"GTE":"PIM"})),f=c=>c.fach==="GTE";
+  const ids=Rep.pickFocus(deck,{},8,["PIM"],f);
+  assert.equal(new Set(ids).size,8);assert.equal(ids.filter(i=>i<10).length,4);
+  assert.equal(new Set(Rep.pickFocus(deck.slice(0,9),{},8,[],f)).size,8);
+  assert.equal(new Set(Rep.pickFocus(deck.slice(8),{},8,[],f)).size,8);
+  assert.equal(Rep.pickFocus([],{},8,[],f).length,0);
+});
